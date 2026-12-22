@@ -164,7 +164,7 @@ export const registerTightPlugins = (vitePlugins: Plugins, ignoreDir: Record<str
     pattern: ["**/*.md"],
     // 指定摘录格式
     excerpt: "<!-- more -->",
-    includeSrc: true,
+    includeSrc: false,
     transformData,
     transformRaw,
     themeConfigKey: "posts",

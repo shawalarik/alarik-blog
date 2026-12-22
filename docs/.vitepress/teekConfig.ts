@@ -229,6 +229,7 @@ export const teekConfig = defineTeekConfig({
     },
   },
   vitePlugins: {
+    docAnalysis: false,
     fileContentLoaderIgnore: DEPRECATED_GLOBS,
     ...(enableDocAnalysis
       ? {
