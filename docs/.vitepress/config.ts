@@ -40,8 +40,8 @@ export default defineConfig({
     ["meta", { property: "og:locale", content: "zh-CN" }],
     ["meta", { property: "og:title", content: "Alariks | Blog" }],
     ["meta", { property: "og:site_name", content: "Alariks Blog" }],
-    ["meta", { property: "og:image", content: "https://vp.teek.top/teek-logo-large.png" }],
-    ["meta", { property: "og:url", content: "https://alaris.com" }],
+    ["meta", { property: "og:image", content: "https://alarik-blog.vercel.app/teek-logo-large.png" }],
+    ["meta", { property: "og:url", content: "https://alarik-blog.vercel.app" }],
     ["meta", { property: "og:description", description }],
     ["meta", { name: "description", description }],
     ["meta", { name: "author", content: "Alarik" }],
@@ -81,7 +81,7 @@ export default defineConfig({
     },
   },
   sitemap: {
-    hostname: "https://alariks.com",
+    hostname: "https://alarik-blog.vercel.app",
     transformItems: items => {
       const permalinkItemBak: typeof items = [];
       // 使用永久链接生成 sitemap

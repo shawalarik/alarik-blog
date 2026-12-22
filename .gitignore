@@ -31,3 +31,5 @@ coverage
 /**/.vitepress/cache/*
 docs/.vitepress/dist
 .codebuddy
+.vercel
+.env*
