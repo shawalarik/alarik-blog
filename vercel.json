@@ -1,5 +1,6 @@
 {
-  "installCommand": "npx -y pnpm@10.17.1 install --frozen-lockfile",
-  "buildCommand": "pnpm stub && NODE_OPTIONS=--max-old-space-size=6000 pnpm docs:build",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
   "outputDirectory": "docs/.vitepress/dist"
 }
