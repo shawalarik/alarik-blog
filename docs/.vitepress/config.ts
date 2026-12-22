@@ -2,6 +2,7 @@ import { defineConfig } from "vitepress";
 import llmstxt from "vitepress-plugin-llms";
 import { teekConfig } from "./teekConfig";
 import { assetConfig } from "./assetConfig";
+import { createRewrites } from "../../packages/config";
 // 本地 Teek 主题包引用（与 Teek 在线主题包引用 二选一）
 import { version } from "../../packages/teek/version";
 
@@ -27,6 +28,7 @@ const enableLocalSearch =
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
   extends: teekConfig,
+  rewrites: createRewrites(),
   title: "Alarik Blog",
   description: description,
   srcExclude: ["@fragment", "01.指南/**", "10.配置/**", "15.主题开发/**", "20.资源/**", "30.生态/**"],

@@ -241,6 +241,7 @@ export const teekConfig = defineTeekConfig({
     sidebarOption: {
       initItems: false,
       ignoreIndexMd: true,
+      resolveRule: "rewrites",
       ignoreList: DEPRECATED_DIRS,
       /**
        * 将 Teek 自动生成的多层侧边栏压缩为两级：
