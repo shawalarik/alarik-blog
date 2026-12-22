@@ -25,14 +25,14 @@ const teekBlogCommonConfig: TeekConfig = {
     enabled: true,
     hideBanner: true,
   },
-  footerInfo: {
-    customHtml: `<span id="runtime"></span>`, // 需要搭配 .vitepress/theme/helper/useRuntime.ts 使用
-    bottomMessage: [`主体备案：黔ICP备19002017号`],
-    icpRecord: {
-      name: "黔ICP备19002017号-8",
-      link: "https://beian.miit.gov.cn",
-    },
-  },
+  // footerInfo: {
+  //   customHtml: `<span id="runtime"></span>`, // 需要搭配 .vitepress/theme/helper/useRuntime.ts 使用
+  //   bottomMessage: [`主体备案：黔ICP备19002017号`],
+  //   icpRecord: {
+  //     name: "黔ICP备19002017号-8",
+  //     link: "https://beian.miit.gov.cn",
+  //   },
+  // },
   docAnalysis: {
     createTime: "2026-1-19",
     statistics: {
