@@ -10,7 +10,7 @@ import { version } from "../../packages/teek/version";
 // import { version } from "vitepress-theme-teek/es/version";
 
 const description = [
-  "欢迎来到「求索笔记」· 个人博客与知识平台",
+  "欢迎来到 Alarik 的私人 Blog 与知识平台",
   "这里记录技术实践、知识沉淀、项目复盘与个人思考",
   "以结构化目录与主题化索引管理内容，面向长期积累与高效检索",
 ].toString();
@@ -29,7 +29,7 @@ const enableLocalSearch =
 export default defineConfig({
   extends: teekConfig,
   rewrites: createRewrites(),
-  title: "求索笔记",
+  title: "Alarik Blog",
   description: description,
   srcExclude: ["@fragment", "01.指南/**", "10.配置/**", "15.主题开发/**", "20.资源/**", "30.生态/**"],
   cleanUrls: false,
@@ -40,13 +40,13 @@ export default defineConfig({
     ["link", { rel: "icon", type: "image/png", href: "/teek-logo-mini.png" }],
     ["meta", { property: "og:type", content: "website" }],
     ["meta", { property: "og:locale", content: "zh-CN" }],
-    ["meta", { property: "og:title", content: "求索笔记 | Quest Notes" }],
-    ["meta", { property: "og:site_name", content: "求索笔记" }],
+    ["meta", { property: "og:title", content: "Alariks | Blog" }],
+    ["meta", { property: "og:site_name", content: "Alariks Blog" }],
     ["meta", { property: "og:image", content: "https://alarik-blog.vercel.app/teek-logo-large.png" }],
     ["meta", { property: "og:url", content: "https://alarik-blog.vercel.app" }],
     ["meta", { property: "og:description", description }],
     ["meta", { name: "description", description }],
-    ["meta", { name: "author", content: "求索" }],
+    ["meta", { name: "author", content: "Alarik" }],
     // 禁止浏览器缩放
     // [
     //   "meta",
