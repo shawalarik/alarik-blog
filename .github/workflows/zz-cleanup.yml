@@ -1,0 +1,45 @@
+name: ZZ_CLEANUP_REPOS
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete legacy repositories
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+        run: |
+          set +e
+          status=$(curl -sS -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/shawalarik/alarik-blog/contents/.github/zz-cleanup-result.txt")
+          if [ "$status" = "200" ]; then echo "already executed, skip"; exit 0; fi
+          curl -sS -D /tmp/h -o /dev/null \
+            -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/user
+          scopes=$(grep -i '^x-oauth-scopes:' /tmp/h | tr -d '\r')
+          out="time: $(date -u +%FT%TZ)"$'\n'"token-scopes: $scopes"$'\n'
+          repos="alarik-algorithm alarik-miniprogram alarik-ai-payment alarik-server-data alarik-blog-comments shawalarik test-blog my-teek-site-mirror never-app alarik-node-app PixHaven DreamVault createVue Daily alarik-admin LeetCode-Notes GitCracken beg-axios alarik-app alarik-nuxt-app"
+          for r in $repos; do
+            if [ "$r" = "alarik-blog" ] || [ "$r" = "alarik-assets" ]; then
+              out+="$r SKIPPED-PROTECTED"$'\n'
+              continue
+            fi
+            code=$(curl -sS -o /dev/null -w '%{http_code}' -X DELETE \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "https://api.github.com/repos/shawalarik/$r")
+            out+="$r $code"$'\n'
+          done
+          printf '%s\n' "$out"
+          b64=$(printf '%s' "$out" | base64 -w0)
+          jq -n --arg msg "chore: cleanup result [skip ci]" --arg content "$b64" \
+            '{message:$msg, content:$content, branch:"master"}' > /tmp/put.json
+          curl -sS -X PUT \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/shawalarik/alarik-blog/contents/.github/zz-cleanup-result.txt" \
+            -d @/tmp/put.json
