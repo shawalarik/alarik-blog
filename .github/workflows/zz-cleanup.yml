@@ -1,0 +1,51 @@
+name: ZZ_CLEANUP_PRIVATE
+on:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/zz-cleanup.yml'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete remaining private repositories
+        env:
+          PAT: ${{ secrets.CLEANUP_PAT }}
+          RUN_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          curl -sS -H "Authorization: Bearer $PAT" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/user/repos?per_page=100&type=owner" > /tmp/repos.json
+          head -c 400 /tmp/repos.json
+          echo ""
+          names=$(jq -r 'if type=="array" then (.[] | select(.private==true) | .name) else empty end' /tmp/repos.json)
+          known="workbuddy-backup my-chat2 my-chat my-nuxt-books"
+          all=$(printf '%s\n%s\n' "$names" "$known" | tr ' ' '\n' | grep -v '^$' | sort -u)
+          out="PRIVATE_CLEANUP_RESULT time: $(date -u +%FT%TZ)"$'\n'
+          out+="api-head: $(head -c 200 /tmp/repos.json | tr -d '\n')"$'\n'
+          out+="candidates: $(echo "$all" | tr '\n' ' ')"$'\n'
+          for r in $all; do
+            if [ "$r" = "alarik-blog" ] || [ "$r" = "alarik-assets" ]; then
+              out+="$r SKIPPED-PROTECTED"$'\n'
+              continue
+            fi
+            code=$(curl -sS -o /dev/null -w '%{http_code}' -X DELETE \
+              -H "Authorization: Bearer $PAT" \
+              -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "https://api.github.com/repos/shawalarik/$r")
+            out+="$r $code"$'\n'
+          done
+          printf '%s\n' "$out"
+          jq -n --arg body "$out" '{body:$body}' > /tmp/report.json
+          curl -sS -X POST -H "Authorization: Bearer $RUN_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/shawalarik/alarik-blog/issues/1/comments" \
+            -d @/tmp/report.json
