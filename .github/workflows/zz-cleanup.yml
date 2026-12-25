@@ -1,4 +1,5 @@
 name: ZZ_CLEANUP_PRIVATE
+# trigger run
 on:
   push:
     branches: [master]
