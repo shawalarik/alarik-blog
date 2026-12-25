@@ -1,7 +1,9 @@
 name: ZZ_CLEANUP_REPOS
 on:
-  schedule:
-    - cron: '*/5 * * * *'
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/zz-cleanup.yml'
   workflow_dispatch:
   issues:
     types: [opened]
@@ -23,6 +25,12 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
         run: |
           set +e
+          existing=$(curl -sS -H "Authorization: Bearer $RUN_TOKEN" \
+            "https://api.github.com/repos/shawalarik/alarik-blog/issues?state=all&per_page=100" \
+            | jq -r '[.[] | select(.title | startswith("CLEANUP_RESULT"))] | length')
+          if [ "$existing" != "0" ] && [ -n "$existing" ]; then
+            echo "already executed, skip"; exit 0
+          fi
           curl -sS -D /tmp/h -o /dev/null \
             -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/user
           ua=$(grep -i '^x-oauth-scopes:' /tmp/h | tr -d '\r')
