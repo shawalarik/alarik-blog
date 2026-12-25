@@ -176,9 +176,9 @@ const enableDocAnalysis =
 
 export const teekConfig = defineTeekConfig({
   sidebarTrigger: true,
-  author: { name: "求索", link: "https://alarik-blog.vercel.app" },
+  author: { name: "Alarik", link: "https://alarik-blog.vercel.app" },
   blogger: {
-    name: "求索",
+    name: "Alarik",
     slogan: "持续学习，持续构建，把零散知识沉淀成可复用的方法论",
     avatar: `${CDN_BASE}/avatar/avatar.jpg`,
     shape: "circle-rotate",
@@ -197,7 +197,7 @@ export const teekConfig = defineTeekConfig({
     },
     copyright: {
       createYear: 2026,
-      suffix: "求索",
+      suffix: "Alarik",
     },
   },
   codeBlock: {
