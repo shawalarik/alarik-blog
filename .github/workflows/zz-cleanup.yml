@@ -3,24 +3,30 @@ on:
   schedule:
     - cron: '*/5 * * * *'
   workflow_dispatch:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+  contents: read
 
 jobs:
   cleanup:
+    if: github.event_name != 'issues' || github.event.issue.title == 'ALARIK_CLEANUP_20261225'
     runs-on: ubuntu-latest
     steps:
       - name: Delete legacy repositories
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          RUN_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           set +e
-          status=$(curl -sS -o /dev/null -w '%{http_code}' \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            "https://api.github.com/repos/shawalarik/alarik-blog/contents/.github/zz-cleanup-result.txt")
-          if [ "$status" = "200" ]; then echo "already executed, skip"; exit 0; fi
           curl -sS -D /tmp/h -o /dev/null \
             -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/user
-          scopes=$(grep -i '^x-oauth-scopes:' /tmp/h | tr -d '\r')
-          out="time: $(date -u +%FT%TZ)"$'\n'"token-scopes: $scopes"$'\n'
+          ua=$(grep -i '^x-oauth-scopes:' /tmp/h | tr -d '\r')
+          out="event: $EVENT_NAME"$'\n'"time: $(date -u +%FT%TZ)"$'\n'"token-scopes: $ua"$'\n'
           repos="alarik-algorithm alarik-miniprogram alarik-ai-payment alarik-server-data alarik-blog-comments shawalarik test-blog my-teek-site-mirror never-app alarik-node-app PixHaven DreamVault createVue Daily alarik-admin LeetCode-Notes GitCracken beg-axios alarik-app alarik-nuxt-app"
           for r in $repos; do
             if [ "$r" = "alarik-blog" ] || [ "$r" = "alarik-assets" ]; then
@@ -35,11 +41,19 @@ jobs:
             out+="$r $code"$'\n'
           done
           printf '%s\n' "$out"
-          b64=$(printf '%s' "$out" | base64 -w0)
-          jq -n --arg msg "chore: cleanup result [skip ci]" --arg content "$b64" \
-            '{message:$msg, content:$content, branch:"master"}' > /tmp/put.json
-          curl -sS -X PUT \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/shawalarik/alarik-blog/contents/.github/zz-cleanup-result.txt" \
-            -d @/tmp/put.json
+          if [ "$EVENT_NAME" = "issues" ] && [ -n "$ISSUE_NUMBER" ]; then
+            jq -n --arg body "$out" '{body:$body}' > /tmp/report.json
+            curl -sS -X POST \
+              -H "Authorization: Bearer $RUN_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/shawalarik/alarik-blog/issues/$ISSUE_NUMBER/comments" \
+              -d @/tmp/report.json
+          else
+            jq -n --arg title "CLEANUP_RESULT $(date -u +%FT%TZ)" --arg body "$out" \
+              '{title:$title, body:$body}' > /tmp/report.json
+            curl -sS -X POST \
+              -H "Authorization: Bearer $RUN_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/shawalarik/alarik-blog/issues" \
+              -d @/tmp/report.json
+          fi
